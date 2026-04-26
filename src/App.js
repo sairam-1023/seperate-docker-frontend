@@ -1,23 +1,40 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
 
 function App() {
+  const [area, setArea] = useState("");
+  const [bedrooms, setBedrooms] = useState("");
+  const [price, setPrice] = useState(null);
+
+  const handlePredict = async () => {
+    const response = await fetch("https://seperate-docker.onrender.com/predict", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      
+      body: JSON.stringify({
+        area: parseFloat(area),
+        bedrooms: parseInt(bedrooms),
+      }),
+    });
+
+    const data = await response.json();
+    setPrice(data.predicted_price);
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div style={{ textAlign: "center", marginTop: "50px" }}>
+      <h1>House Price Predictor</h1>
+
+      <input placeholder="Area" onChange={(e) => setArea(e.target.value)} />
+      <br /><br />
+
+      <input placeholder="Bedrooms" onChange={(e) => setBedrooms(e.target.value)} />
+      <br /><br />
+
+      <button onClick={handlePredict}>Predict</button>
+
+      {price && <h2>Price: ${price}</h2>}
     </div>
   );
 }
