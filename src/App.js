@@ -1,41 +1,33 @@
-import React, { useState } from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
-  const [area, setArea] = useState("");
-  const [bedrooms, setBedrooms] = useState("");
-  const [price, setPrice] = useState(null);
-
-  const handlePredict = async () => {
-    const response = await fetch("https://seperate-docker.onrender.com/predict", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      
-      body: JSON.stringify({
-        area: parseFloat(area),
-        bedrooms: parseInt(bedrooms),
-      }),
-    });
-
-    const data = await response.json();
-    setPrice(data.predicted_price);
-  };
-
   return (
-    <div style={{ textAlign: "center", marginTop: "50px" }}>
-      <h1>House Price Predictor</h1>
+    <Router>
+      <Routes>
 
-      <input placeholder="Area" onChange={(e) => setArea(e.target.value)} />
-      <br /><br />
+        <Route path="/" element={<Navigate to="/login" />} />
 
-      <input placeholder="Bedrooms" onChange={(e) => setBedrooms(e.target.value)} />
-      <br /><br />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
-      <button onClick={handlePredict}>Predict</button>
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
 
-      {price && <h2>Price: ${price}</h2>}
-    </div>
+        <Route path="*" element={<Navigate to="/login" />} />
+
+      </Routes>
+    </Router>
   );
 }
 
